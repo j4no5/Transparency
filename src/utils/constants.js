@@ -76,6 +76,14 @@ export const DATA_SOURCES = {
     description: 'Central catalogue for EU institution open data',
     color: '#f59e0b',
   },
+  INVESTMENT_BANKING: {
+    id: 'ib',
+    name: 'Investment Banking Fee Tracker',
+    shortName: 'IB Fees',
+    url: 'https://ec.europa.eu/info/strategy/eu-budget/eu-borrower-investor-relations_en',
+    description: 'Tracking advisory fees and underwriting mandates for EU sovereign/supranational bonds and public-sector transactions',
+    color: '#dc2626',
+  },
 }
 
 export const FUNDING_TYPES = [

@@ -1,12 +1,17 @@
 import { searchRecords, getStatistics, getRecordById, getMetadata } from './ftsData'
 import { searchCordisProjects } from './cordis'
 import { searchEUDatasets } from './euOpenData'
+import { searchDeals, getIbStatistics } from '../plugins/investment-banking'
 
 export async function searchAll(query, filters = {}) {
-  const ftsResults = searchRecords(query, filters)
+  const sourceFilter = filters.sourceFilter
+
+  const ftsResults = (!sourceFilter || sourceFilter === 'fts')
+    ? searchRecords(query, filters)
+    : []
 
   let cordisResults = []
-  if (!filters.sourceFilter || filters.sourceFilter === 'cordis') {
+  if (!sourceFilter || sourceFilter === 'cordis') {
     try {
       const cordisData = await searchCordisProjects(query)
       cordisResults = cordisData.results
@@ -15,12 +20,11 @@ export async function searchAll(query, filters = {}) {
     }
   }
 
-  const allResults =
-    filters.sourceFilter === 'fts'
-      ? ftsResults
-      : filters.sourceFilter === 'cordis'
-        ? cordisResults
-        : [...ftsResults, ...cordisResults]
+  const ibResults = (!sourceFilter || sourceFilter === 'ib')
+    ? searchDeals(query, filters)
+    : []
+
+  const allResults = [...ftsResults, ...cordisResults, ...ibResults]
 
   if (filters.sortBy) {
     const direction = filters.sortDirection === 'asc' ? 1 : -1
@@ -41,4 +45,4 @@ export async function searchAll(query, filters = {}) {
   return allResults
 }
 
-export { getStatistics, getRecordById, getMetadata, searchRecords, searchCordisProjects, searchEUDatasets }
+export { getStatistics, getRecordById, getMetadata, searchRecords, searchCordisProjects, searchEUDatasets, getIbStatistics }

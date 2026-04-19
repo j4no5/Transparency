@@ -32,12 +32,12 @@ export default function HeroSection({ onScrollToSearch }) {
 
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
           Spotlight on{' '}
-          <span className="text-eu-gold">EU NGO Funding</span>
+          <span className="text-eu-gold">EU Public Finance</span>
         </h1>
 
         <p className="mt-5 text-lg sm:text-xl text-blue-100/80 max-w-2xl mx-auto leading-relaxed">
-          Search, explore, and understand how the European Union funds
-          non-governmental organisations. Making public data truly accessible.
+          Search, explore, and understand EU NGO grants and investment banking fees.
+          From sovereign bond mandates to humanitarian aid &mdash; making public finance truly transparent.
         </p>
 
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -64,8 +64,8 @@ export default function HeroSection({ onScrollToSearch }) {
           </div>
           <div className="w-px h-10 bg-white/10" />
           <div>
-            <div className="text-2xl font-bold text-white">30+</div>
-            <div>Tracked grants</div>
+            <div className="text-2xl font-bold text-white">55+</div>
+            <div>Tracked records</div>
           </div>
           <div className="w-px h-10 bg-white/10" />
           <div>

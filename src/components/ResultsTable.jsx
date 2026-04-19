@@ -204,10 +204,12 @@ function SourceBadge({ source }) {
   const styles = {
     fts: 'bg-eu-blue/10 text-eu-blue',
     cordis: 'bg-accent-green/10 text-accent-green',
+    ib: 'bg-red-100 text-red-700',
   }
   const labels = {
     fts: 'FTS',
     cordis: 'CORDIS',
+    ib: 'IB Fees',
   }
 
   return (

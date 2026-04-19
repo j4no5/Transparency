@@ -147,6 +147,7 @@ export default function FilterPanel({ filters, onFilterChange, onReset }) {
                 <option value="">All sources</option>
                 <option value="fts">FTS (Financial Transparency System)</option>
                 <option value="cordis">CORDIS (Research Projects)</option>
+                <option value="ib">IB (Investment Banking Fees)</option>
               </select>
             </div>
 

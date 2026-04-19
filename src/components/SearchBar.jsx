@@ -19,6 +19,12 @@ const SUGGESTIONS = [
   'MSF',
   'WWF',
   'anti-corruption',
+  'green bond',
+  'NextGenerationEU',
+  'BNP Paribas',
+  'Goldman Sachs',
+  'sovereign',
+  'privatization',
 ]
 
 export default function SearchBar({ value, onChange, onSearch, resultCount }) {
@@ -80,7 +86,7 @@ export default function SearchBar({ value, onChange, onSearch, resultCount }) {
           }}
           onBlur={() => setFocused(false)}
           onKeyDown={handleKeyDown}
-          placeholder="Search NGOs, programmes, countries, topics..."
+          placeholder="Search NGOs, banks, programmes, bonds, topics..."
           className="search-input"
           aria-label="Search EU funding data"
         />

@@ -48,10 +48,12 @@ export default function GrantDetail({ grant, onClose }) {
                 className={`badge ${
                   grant.source === 'fts'
                     ? 'bg-eu-blue/10 text-eu-blue'
-                    : 'bg-accent-green/10 text-accent-green'
+                    : grant.source === 'ib'
+                      ? 'bg-red-100 text-red-700'
+                      : 'bg-accent-green/10 text-accent-green'
                 }`}
               >
-                {grant.source === 'fts' ? 'FTS' : 'CORDIS'}
+                {grant.source === 'fts' ? 'FTS' : grant.source === 'ib' ? 'IB Fees' : 'CORDIS'}
               </span>
               <span className="badge bg-gray-100 text-gray-600">{grant.year}</span>
               <span className="text-xs text-gray-400 font-mono">{grant.id}</span>
@@ -92,117 +94,192 @@ export default function GrantDetail({ grant, onClose }) {
           </div>
 
           {/* Financial overview */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-eu-light/40 rounded-xl p-4">
-              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
-                <Euro className="w-3.5 h-3.5" />
-                Contracted
+          {grant.source === 'ib' ? (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-red-50 rounded-xl p-4">
+                <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
+                  <Euro className="w-3.5 h-3.5" />
+                  Advisory Fee
+                </div>
+                <div className="text-lg font-bold text-red-700 font-mono">
+                  {formatCurrency(grant.feeAmount)}
+                </div>
+                {grant.feeBasisPoints && (
+                  <div className="text-xs text-gray-400 mt-1">
+                    {grant.feeBasisPoints} bps of deal size
+                  </div>
+                )}
               </div>
-              <div className="text-lg font-bold text-eu-blue font-mono">
-                {formatCurrency(grant.contractedAmount)}
-              </div>
-            </div>
-            {grant.commitmentAmount && (
               <div className="bg-gray-50 rounded-xl p-4">
                 <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
                   <Euro className="w-3.5 h-3.5" />
-                  Total Commitment
+                  Deal Size
                 </div>
                 <div className="text-lg font-bold text-gray-700 font-mono">
-                  {formatCurrency(grant.commitmentAmount)}
+                  {formatCurrency(grant.dealSize)}
                 </div>
               </div>
-            )}
-            {grant.consumedAmount && (
-              <div className="bg-accent-green/5 rounded-xl p-4">
+              {grant.coupon != null && (
+                <div className="bg-eu-light/40 rounded-xl p-4">
+                  <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
+                    <Euro className="w-3.5 h-3.5" />
+                    Coupon / Rating
+                  </div>
+                  <div className="text-lg font-bold text-eu-blue font-mono">
+                    {grant.coupon}%
+                  </div>
+                  {grant.rating && (
+                    <div className="text-xs text-gray-400 mt-1">Rating: {grant.rating}</div>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-eu-light/40 rounded-xl p-4">
                 <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
                   <Euro className="w-3.5 h-3.5" />
-                  Disbursed
+                  Contracted
                 </div>
-                <div className="text-lg font-bold text-accent-green font-mono">
-                  {formatCurrency(grant.consumedAmount)}
-                </div>
-                <div className="mt-2">
-                  <div className="flex items-center justify-between text-[11px] text-gray-400 mb-1">
-                    <span>Disbursement rate</span>
-                    <span className="font-medium">{disbursementRate}%</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-accent-green rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min(disbursementRate, 100)}%` }}
-                    />
-                  </div>
+                <div className="text-lg font-bold text-eu-blue font-mono">
+                  {formatCurrency(grant.contractedAmount)}
                 </div>
               </div>
-            )}
-          </div>
+              {grant.commitmentAmount && (
+                <div className="bg-gray-50 rounded-xl p-4">
+                  <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
+                    <Euro className="w-3.5 h-3.5" />
+                    Total Commitment
+                  </div>
+                  <div className="text-lg font-bold text-gray-700 font-mono">
+                    {formatCurrency(grant.commitmentAmount)}
+                  </div>
+                </div>
+              )}
+              {grant.consumedAmount && (
+                <div className="bg-accent-green/5 rounded-xl p-4">
+                  <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
+                    <Euro className="w-3.5 h-3.5" />
+                    Disbursed
+                  </div>
+                  <div className="text-lg font-bold text-accent-green font-mono">
+                    {formatCurrency(grant.consumedAmount)}
+                  </div>
+                  <div className="mt-2">
+                    <div className="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                      <span>Disbursement rate</span>
+                      <span className="font-medium">{disbursementRate}%</span>
+                    </div>
+                    <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-accent-green rounded-full transition-all duration-500"
+                        style={{ width: `${Math.min(disbursementRate, 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Details grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <DetailItem
-              icon={Landmark}
-              label="Programme"
-              value={grant.programmeName}
-            />
-            <DetailItem
-              icon={Building2}
-              label="Responsible Department"
-              value={grant.responsibleDepartment}
-            />
-            <DetailItem
-              icon={MapPin}
-              label="Beneficiary Country"
-              value={
-                grant.beneficiaryCountryCode
-                  ? `${getCountryFlag(grant.beneficiaryCountryCode)} ${grant.beneficiaryCountry}`
-                  : grant.beneficiaryCountry
-              }
-            />
-            {grant.benefitingCountry && (
-              <DetailItem
-                icon={MapPin}
-                label="Benefiting Country"
-                value={grant.benefitingCountry}
-              />
-            )}
-            <DetailItem
-              icon={Calendar}
-              label="Project Period"
-              value={
-                grant.projectStartDate
-                  ? `${formatDate(grant.projectStartDate)} - ${formatDate(grant.projectEndDate)}`
-                  : 'N/A'
-              }
-            />
-            {grant.fundingType && (
-              <DetailItem
-                icon={FileText}
-                label="Funding Type"
-                value={grant.fundingType}
-              />
-            )}
-            {grant.contractType && (
-              <DetailItem
-                icon={FileText}
-                label="Contract Type"
-                value={grant.contractType}
-              />
-            )}
-            {grant.managementType && (
-              <DetailItem
-                icon={Landmark}
-                label="Management Type"
-                value={grant.managementType}
-              />
-            )}
-            {grant.budgetLine && (
-              <DetailItem
-                icon={FileText}
-                label="Budget Line"
-                value={grant.budgetLine}
-                fullWidth
-              />
+            {grant.source === 'ib' ? (
+              <>
+                <DetailItem icon={Building2} label="Issuer" value={grant.issuer} />
+                <DetailItem icon={FileText} label="Deal Type" value={grant.dealType} />
+                <DetailItem icon={Landmark} label="Role" value={grant.role} />
+                <DetailItem icon={Landmark} label="Programme" value={grant.programmeName} />
+                <DetailItem icon={FileText} label="Sector" value={grant.sector} />
+                <DetailItem
+                  icon={MapPin}
+                  label="Country"
+                  value={
+                    grant.beneficiaryCountryCode
+                      ? `${getCountryFlag(grant.beneficiaryCountryCode)} ${grant.beneficiaryCountry}`
+                      : grant.beneficiaryCountry
+                  }
+                />
+                <DetailItem
+                  icon={Calendar}
+                  label="Settlement Date"
+                  value={formatDate(grant.settlementDate)}
+                />
+                {grant.maturity && (
+                  <DetailItem
+                    icon={Calendar}
+                    label="Maturity"
+                    value={formatDate(grant.maturity)}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                <DetailItem
+                  icon={Landmark}
+                  label="Programme"
+                  value={grant.programmeName}
+                />
+                <DetailItem
+                  icon={Building2}
+                  label="Responsible Department"
+                  value={grant.responsibleDepartment}
+                />
+                <DetailItem
+                  icon={MapPin}
+                  label="Beneficiary Country"
+                  value={
+                    grant.beneficiaryCountryCode
+                      ? `${getCountryFlag(grant.beneficiaryCountryCode)} ${grant.beneficiaryCountry}`
+                      : grant.beneficiaryCountry
+                  }
+                />
+                {grant.benefitingCountry && (
+                  <DetailItem
+                    icon={MapPin}
+                    label="Benefiting Country"
+                    value={grant.benefitingCountry}
+                  />
+                )}
+                <DetailItem
+                  icon={Calendar}
+                  label="Project Period"
+                  value={
+                    grant.projectStartDate
+                      ? `${formatDate(grant.projectStartDate)} - ${formatDate(grant.projectEndDate)}`
+                      : 'N/A'
+                  }
+                />
+                {grant.fundingType && (
+                  <DetailItem
+                    icon={FileText}
+                    label="Funding Type"
+                    value={grant.fundingType}
+                  />
+                )}
+                {grant.contractType && (
+                  <DetailItem
+                    icon={FileText}
+                    label="Contract Type"
+                    value={grant.contractType}
+                  />
+                )}
+                {grant.managementType && (
+                  <DetailItem
+                    icon={Landmark}
+                    label="Management Type"
+                    value={grant.managementType}
+                  />
+                )}
+                {grant.budgetLine && (
+                  <DetailItem
+                    icon={FileText}
+                    label="Budget Line"
+                    value={grant.budgetLine}
+                    fullWidth
+                  />
+                )}
+              </>
             )}
           </div>
 
@@ -249,6 +326,18 @@ export default function GrantDetail({ grant, onClose }) {
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 View on CORDIS
+                <ArrowRight className="w-3.5 h-3.5 ml-auto" />
+              </a>
+            )}
+            {grant.source === 'ib' && (
+              <a
+                href="https://ec.europa.eu/info/strategy/eu-budget/eu-borrower-investor-relations_en"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-sm text-red-700 hover:underline"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                EU Borrower &amp; Investor Relations
                 <ArrowRight className="w-3.5 h-3.5 ml-auto" />
               </a>
             )}

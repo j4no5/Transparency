@@ -42,6 +42,14 @@ export default function DataSourcesPanel() {
           formats={['JSON', 'RDF', 'CSV']}
           notes="Central catalogue API for discovering additional EU funding datasets."
         />
+        <DataSourceCard
+          source={DATA_SOURCES.INVESTMENT_BANKING}
+          status="active"
+          recordCount="26+"
+          lastSync="Sample data"
+          formats={['JSON']}
+          notes="Tracks advisory fees and underwriting mandates for EU/sovereign bonds and public-sector transactions (NGEU, SURE, EIB, member state green bonds)."
+        />
       </div>
 
       <div className="mt-5 p-4 bg-amber-50/80 rounded-xl border border-amber-200/60">
